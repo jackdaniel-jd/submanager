@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubManager - เลิกจ่ายทิ้งให้แอปที่ลืม</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+Thai:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js for Interactivity -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E11D48',
+                        deepBlack: '#0F172A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .glow-red {
+            filter: drop-shadow(0 0 8px rgba(225, 29, 72, 0.8));
+        }
+        .scanner-bg {
+            background: radial-gradient(circle at top left, rgba(225, 29, 72, 0.15), transparent);
+        }
+        .card-red-glow:hover {
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-900 bg-white" x-data="{ 
+    variant: 'A', 
+    selectedApps: [], 
+    quizStep: 0,
+    apps: [
+        { id: 'netflix', name: 'Netflix', price: 419, icon: '🎬' },
+        { id: 'spotify', name: 'Spotify', price: 209, icon: '🎵' },
+        { id: 'canva', name: 'Canva', price: 229, icon: '🎨' },
+        { id: 'youtube', name: 'YouTube Premium', price: 159, icon: '📺' },
+        { id: 'disney', name: 'Disney+', price: 289, icon: '🏰' },
+        { id: 'adobe', name: 'Adobe CC', price: 1888, icon: '📸' }
+    ],
+    toggleApp(id) {
+        if (this.selectedApps.includes(id)) {
+            this.selectedApps = this.selectedApps.filter(a => a !== id);
+        } else {
+            this.selectedApps.push(id);
+        }
+    },
+    get annualLeak() {
+        let total = 0;
+        this.selectedApps.forEach(id => {
+            const app = this.apps.find(a => a.id === id);
+            if (app) total += app.price;
+        });
+        return total * 12;
+    }
+}">
+
+    <!-- A/B Switcher -->
+    <div class="fixed bottom-4 left-4 z-[100] bg-white shadow-2xl p-1.5 rounded-full border border-red-200 flex gap-1">
+        <button @click="variant = 'A'" :class="variant === 'A' ? 'bg-primary text-white' : 'text-gray-500'" class="px-4 py-1 rounded-full text-xs font-bold transition-all">Variant A</button>
+        <button @click="variant = 'B'" :class="variant === 'B' ? 'bg-primary text-white' : 'text-gray-500'" class="px-4 py-1 rounded-full text-xs font-bold transition-all">Variant B</button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-deepBlack text-white py-4 px-6 flex justify-between items-center sticky top-0 z-50 border-b border-gray-800">
+        <div class="flex gap-4 items-center">
+            <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 transition-all">สมัครฟรี</button>
+            <button class="text-sm font-medium hover:text-red-400 transition-colors hidden sm:block">เข้าสู่ระบบ</button>
+        </div>
+        <div class="font-bold text-2xl tracking-tight text-white">
+            Sub<span class="text-primary glow-red">Manager</span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="py-16 px-6 max-w-7xl mx-auto overflow-hidden">
+        <!-- Variant A Hero -->
+        <template x-if="variant === 'A'">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1">
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
+                        เลิกจ่ายทิ้งให้ <span class="text-primary">"แอปที่ลืม"</span> <br>คุมทุกยอดสมาชิกผ่าน LINE
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                        เห็นทุกค่าสมาชิกในที่เดียว ลดการลืมยกเลิก และรับแจ้งเตือนก่อนเสียเงินฟรี ช่วยคุณประหยัดเงินเฉลี่ย 5,000 บาท/ปี
+                    </p>
+                    <button class="bg-primary text-white px-8 py-4 rounded-xl text-xl font-bold shadow-lg hover:bg-red-700 transition-all flex items-center gap-2 group w-full sm:w-auto justify-center">
+                        รับแจ้งเตือนแรกผ่าน LINE - เริ่มต้นฟรี 
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+                <div class="order-1 md:order-2">
+                    <div class="bg-gray-100 rounded-3xl p-4 shadow-inner">
+                        <div class="bg-white rounded-2xl p-6 shadow-xl border border-gray-100">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-black text-xs">LINE</div>
+                                <div>
+                                    <div class="text-sm font-bold">แจ้งเตือนวันตัดบิล</div>
+                                    <div class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Just now</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-primary">
+                                <p class="font-bold text-gray-800">⚠️ เตรียมตัวยกเลิก!</p>
+                                <p class="text-sm text-gray-600 mt-1 leading-relaxed">พรุ่งนี้ Netflix จะตัดเงิน ฿419.00 ของคุณแล้วนะ! ต้องการยกเลิกก่อนไหม?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Variant B Hero -->
+        <template x-if="variant === 'B'">
+            <div class="text-center max-w-4xl mx-auto py-10">
+                <h1 class="text-5xl md:text-7xl font-black text-deepBlack mb-8 tracking-tighter">
+                    เลิกเสียเงินฟรีให้แอปที่ไม่ได้ใช้ <br><span class="text-primary underline decoration-red-200">ให้เราช่วยทวงคืนเงิน</span>
+                </h1>
+                <p class="text-2xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    ให้ SubManager เป็นเลขาดูแลทุกบิลของคุณ เตือนแม่นยำผ่าน LINE ทวงคืนเงินหลักพันกลับเข้ากระเป๋า
+                </p>
+                <button class="bg-primary text-white px-10 py-5 rounded-full text-xl font-bold shadow-xl shadow-red-200 hover:scale-105 transition-all">
+                    เริ่มจัดระเบียบบิลแรกตอนนี้ - ฟรี
+                </button>
+            </div>
+        </template>
+    </section>
+
+    <!-- Scanner Section (Calculator) -->
+    <section class="bg-deepBlack py-24 px-6 relative overflow-hidden scanner-bg">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-black text-white mb-4">Subscription <span class="text-primary">Scanner</span></h2>
+                <p class="text-gray-400 text-lg">สแกนเงินที่รั่วไหลออกจากกระเป๋าคุณในแต่ละปี</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- App Grid -->
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <template x-for="app in apps" :key="app.id">
+                        <button 
+                            @click="toggleApp(app.id)"
+                            class="relative overflow-hidden p-6 rounded-3xl border-2 transition-all group flex flex-col items-center gap-3"
+                            :class="selectedApps.includes(app.id) ? 'border-primary bg-primary/10 shadow-[0_0_20px_rgba(225,29,72,0.2)]' : 'border-white/10 bg-white/5 hover:border-white/30'"
+                        >
+                            <div x-show="selectedApps.includes(app.id)" class="absolute top-3 right-3">
+                                <div class="bg-primary text-white rounded-full p-0.5">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                            </div>
+                            <div class="text-4xl group-hover:scale-110 transition-transform" x-text="app.icon"></div>
+                            <div class="text-center">
+                                <div class="text-white font-bold text-sm truncate" x-text="app.name"></div>
+                                <div class="text-gray-500 text-[10px] mt-1 tracking-wider uppercase font-bold" x-text="'฿' + app.price + '/mo'"></div>
+                            </div>
+                        </button>
+                    </template>
+                    <button class="p-6 rounded-3xl border-2 border-dashed border-white/10 bg-transparent hover:bg-white/5 transition-all flex flex-col items-center justify-center gap-2 group">
+                        <svg class="w-6 h-6 text-gray-500 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        <span class="text-gray-500 text-xs font-bold uppercase tracking-tighter">เพิ่มแอปอื่น</span>
+                    </button>
+                </div>
+
+                <!-- Scanner Result -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/5 backdrop-blur-xl rounded-[2.5rem] p-10 border border-white/10 shadow-2xl relative overflow-hidden group">
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-8 bg-primary/10 w-fit px-4 py-1.5 rounded-full border border-primary/20">
+                                <svg class="w-3 h-3 text-primary animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Leakage Detected</span>
+                            </div>
+                            <h3 class="text-gray-300 text-sm font-bold uppercase tracking-widest mb-2">ยอดเงินรั่วไหลรายปี</h3>
+                            <div class="flex items-baseline gap-2 mb-2">
+                                <span class="text-gray-400 text-3xl font-light">฿</span>
+                                <span class="text-7xl md:text-8xl font-black text-white tracking-tighter drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]" x-text="annualLeak.toLocaleString()">0</span>
+                            </div>
+                            <p class="text-primary font-bold text-sm flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                                <span x-text="annualLeak > 0 ? 'นี่คือเงินที่คุณสามารถเซฟได้' : 'เริ่มเลือกแอปเพื่อสแกนบิล'"></span>
+                            </p>
+                            <div class="h-[1px] w-full bg-white/10 my-10"></div>
+                            <button class="w-full bg-primary text-white py-5 rounded-2xl font-black text-lg hover:bg-red-500 hover:shadow-[0_0_30px_rgba(225,29,72,0.4)] transition-all flex items-center justify-center gap-3 active:scale-95">
+                                ทวงคืนเงินของฉันตอนนี้
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section class="py-20 px-6 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black text-deepBlack mb-4">ชีวิตดีขึ้นใน 3 ขั้นตอน</h2>
+                <p class="text-gray-600">ไม่ต้องใช้สมุดจด ไม่ต้องบวกเลขเองอีกต่อไป</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 card-red-glow transition-all">
+                    <div class="mb-6 text-primary"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                    <h3 class="text-xl font-bold mb-3">เพิ่มแอปที่คุณใช้</h3>
+                    <p class="text-gray-600">พิมพ์ชื่อแอปและราคา หรือเลือกจากเทมเพลตที่เราเตรียมไว้ให้</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 card-red-glow transition-all">
+                    <div class="mb-6 text-primary"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></div>
+                    <h3 class="text-xl font-bold mb-3">ดูยอดรวมในแดชบอร์ด</h3>
+                    <p class="text-gray-600">เห็นภาพรวมรายเดือน/รายปี ทันที ไม่ต้องคำนวณเอง</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 card-red-glow transition-all">
+                    <div class="mb-6 text-primary"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg></div>
+                    <h3 class="text-xl font-bold mb-3">รับแจ้งเตือนผ่าน LINE</h3>
+                    <p class="text-gray-600">ระบบจะเตือนคุณล่วงหน้า 3-5 วัน ก่อนถึงวันตัดบิลจริง</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="py-24 px-6 bg-white overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 px-4 py-1 rounded-full text-sm font-bold mb-4">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
+                    100+ ผู้ใช้งานจริงร่วมออกแบบ
+                </div>
+                <h2 class="text-4xl font-black text-gray-900">เสียงตอบรับจาก "คนขี้ลืม" ตัวจริง</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-10 rounded-[2rem] border-2 border-red-100 shadow-xl shadow-red-50 relative flex flex-col justify-between hover:-translate-y-2 transition-transform">
+                    <div class="absolute -top-5 left-10 bg-primary text-white p-3 rounded-2xl shadow-lg">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div>
+                        <div class="flex gap-1 mb-6 text-yellow-400">
+                            <template x-for="i in 5">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            </template>
+                        </div>
+                        <p class="text-xl text-gray-800 font-medium leading-relaxed mb-8 italic">
+                            "แอปนี้ช่วยให้ผมคุมรายจ่ายได้อยู่หมัด ไม่ต้องคอยกังวลว่าเดือนนี้จะมีบิลอะไรมาบ้าง เพราะเตือนผ่าน LINE ตลอด ประหยัดค่ากินไปได้เยอะเลยครับ"
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 pt-6 border-t border-gray-100">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center font-bold text-primary">น</div>
+                        <div>
+                            <div class="font-black text-gray-900">นักศึกษา ป.ตรี</div>
+                            <div class="text-sm text-gray-500">ผู้ใช้งานจริงผ่าน LINE</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-10 rounded-[2rem] border-2 border-red-100 shadow-xl shadow-red-50 relative flex flex-col justify-between hover:-translate-y-2 transition-transform">
+                    <div class="absolute -top-5 left-10 bg-primary text-white p-3 rounded-2xl shadow-lg">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div>
+                        <div class="flex gap-1 mb-6 text-yellow-400">
+                            <template x-for="i in 5">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            </template>
+                        </div>
+                        <p class="text-xl text-gray-800 font-medium leading-relaxed mb-8 italic">
+                            "ปกติจำวันตัดบิล Adobe กับ Hosting สลับกันจนโดนตัดเงินทิ้งตลอด ตอนนี้ให้บอทจำแทน สบายใจขึ้นเยอะ ไม่พลาดสักบิลเดียวครับ"
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 pt-6 border-t border-gray-100">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center font-bold text-primary">ฟ</div>
+                        <div>
+                            <div class="font-black text-gray-900">ฟรีแลนซ์ กราฟิกดีไซน์</div>
+                            <div class="text-sm text-gray-500">ผู้ใช้งานจริงผ่าน LINE</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-20 px-6 bg-white border-t border-gray-100">
+        <div class="max-w-3xl mx-auto" x-data="{ openIdx: null }">
+            <h2 class="text-3xl font-black text-center mb-12">ตอบข้อสงสัยที่พบบ่อย</h2>
+            <div class="space-y-2">
+                <div class="border-b border-gray-100 py-4">
+                    <button @click="openIdx = openIdx === 1 ? null : 1" class="flex justify-between items-center w-full text-left font-bold text-gray-800 hover:text-primary transition-colors">
+                        <span>ต้องเชื่อมบัญชีธนาคารหรือผูกบัตรเครดิตไหม?</span>
+                        <svg class="w-5 h-5 transform transition-transform" :class="openIdx === 1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="openIdx === 1" x-cloak class="mt-4 text-gray-600 leading-relaxed">
+                        ไม่ต้องเลย! คุณเพียงแค่ระบุชื่อแอปและวันตัดรอบบิล ระบบจะทำหน้าที่เป็นปฏิทินแจ้งเตือนให้คุณเท่านั้น ปลอดภัย 100%
+                    </div>
+                </div>
+                <div class="border-b border-gray-100 py-4">
+                    <button @click="openIdx = openIdx === 2 ? null : 2" class="flex justify-between items-center w-full text-left font-bold text-gray-800 hover:text-primary transition-colors">
+                        <span>มีค่าใช้จ่ายในการใช้งานไหม?</span>
+                        <svg class="w-5 h-5 transform transition-transform" :class="openIdx === 2 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="openIdx === 2" x-cloak class="mt-4 text-gray-600 leading-relaxed">
+                        การจัดการ Subscription และการรับแจ้งเตือนผ่าน LINE ขั้นพื้นฐานใช้งานได้ฟรี 100% ตลอดชีพ
+                    </div>
+                </div>
+                <div class="border-b border-gray-100 py-4">
+                    <button @click="openIdx = openIdx === 3 ? null : 3" class="flex justify-between items-center w-full text-left font-bold text-gray-800 hover:text-primary transition-colors">
+                        <span>รองรับแอปอะไรบ้าง?</span>
+                        <svg class="w-5 h-5 transform transition-transform" :class="openIdx === 3 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="openIdx === 3" x-cloak class="mt-4 text-gray-600 leading-relaxed">
+                        รองรับทุกแอปบนโลก! นอกจากเทมเพลตยอดนิยมแล้ว คุณยังสามารถเพิ่มรายการแบบ Custom (กำหนดเอง) ได้อย่างอิสระ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="bg-primary py-20 px-6 text-white text-center">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-black mb-6">พร้อมคุมทุกค่าใช้จ่ายแล้วหรือยัง?</h2>
+            <p class="text-red-100 text-xl mb-12">ใช้เวลาไม่ถึง 2 นาที เพื่อจัดระเบียบบิลทั้งหมดของคุณให้เข้าที่</p>
+            <button class="bg-white text-primary px-12 py-5 rounded-2xl text-2xl font-black shadow-2xl hover:scale-105 transition-all">
+                เชื่อมต่อ LINE เพื่อรับการแจ้งเตือน - ฟรี
+            </button>
+            <p class="mt-8 text-red-200 text-sm opacity-80">
+                ไม่ต้องลงแอปเพิ่ม | ไม่ต้องผูกบัตร | ยกเลิกเมื่อไหร่ก็ได้
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-deepBlack text-gray-500 py-12 px-6 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex gap-8 text-sm">
+                <a href="#" class="hover:text-white transition-colors">ข้อกำหนดการใช้งาน</a>
+                <a href="#" class="hover:text-white transition-colors">นโยบายความเป็นส่วนตัว</a>
+                <a href="#" class="hover:text-white transition-colors">ติดต่อทีมงาน</a>
+            </div>
+            <p class="text-xs text-center md:text-left">© 2024 SubManager. Built for your financial freedom.</p>
+            <div class="font-bold text-2xl tracking-tight text-white">
+                Sub<span class="text-primary glow-red">Manager</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
